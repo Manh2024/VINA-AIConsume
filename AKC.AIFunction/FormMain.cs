@@ -10,6 +10,7 @@ using AKC.TestAI.Config;
 using System.Diagnostics;
 using System.Drawing.Imaging;
 using AKC.AI;
+using System.Reflection;
 
 namespace AKC.TestAI
 {
@@ -193,15 +194,18 @@ namespace AKC.TestAI
         }
         private void SaveClassifyImageToOutputFolder(List<ClassificationImageHole> ListClassificationImageHole)
         {
+            // Create Catalog Folder
+            foreach(var type in classif_Model.catalog)
+            {
+                string catologFolder = Path.Combine(txtOutputPath.Text, type);
+                if (!Directory.Exists(catologFolder))
+                {
+                    Directory.CreateDirectory(catologFolder);
+                }
+            }
             foreach (var ClassificationImageHole in ListClassificationImageHole)
             {
                 string TypeFolder = Path.Combine(txtOutputPath.Text, ClassificationImageHole.TypeName);
-
-                // Creat Type Folder if not
-                if (!Directory.Exists(TypeFolder))
-                {
-                    Directory.CreateDirectory(TypeFolder);
-                }
 
                 // Save Image Hole to Type Folder
                 string classifyImageHolePath = Path.Combine(TypeFolder, ClassificationImageHole.FileName);
