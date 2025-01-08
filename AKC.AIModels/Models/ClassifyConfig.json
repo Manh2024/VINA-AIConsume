@@ -7,9 +7,10 @@
   "normalize": 1,
   "threshold": 0.8,
   "classes": [
+    "10~20㎛",
+    "20~40㎛",
+    "CH",
     "HID",
-    "RMD",
-    "TopDefect",
-    "TopScratch"
+    "RMD"
   ]
 }
