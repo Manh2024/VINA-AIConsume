@@ -11,6 +11,7 @@ using System.Diagnostics;
 using System.Drawing.Imaging;
 using AKC.AI;
 using System.Reflection;
+using System.Web.UI.WebControls;
 
 namespace AKC.TestAI
 {
@@ -19,12 +20,12 @@ namespace AKC.TestAI
         private Classification_Model classif_Model = new Classification_Model();
         private class ClassificationImageHole
         {
-            public string FileName;
+            public string FilePath;
             public Bitmap BmpHole;
             public string TypeName;
-            public ClassificationImageHole(string fileName, Bitmap bmpHole, string type)
+            public ClassificationImageHole(string filePath, Bitmap bmpHole, string type)
             {
-                FileName = fileName;
+                FilePath = filePath;
                 BmpHole = bmpHole;
                 TypeName = type;
             }
@@ -147,10 +148,10 @@ namespace AKC.TestAI
 
             List<ClassificationImageHole> ListClassificationImageHole = new List<ClassificationImageHole>();
 
-            List<string> imageFileNames = GetListImage(txtInputPath.Text);
+            List<string> imageFilePaths = GetListImage(txtInputPath.Text);
 
             // Check Have Image in Input Path
-            if (imageFileNames.Count == 0)
+            if (imageFilePaths.Count == 0)
             {
                 MessageBox.Show("Input Path without image");
                 txtInputPath.Focus();
@@ -159,10 +160,10 @@ namespace AKC.TestAI
 
             SplashWaitForm.Show();
             // Read Image to BMP
-            foreach (var imageFileName in imageFileNames)
+            foreach (var imageFilePath in imageFilePaths)
             {
-                string fullPathImageHole = Path.Combine(txtInputPath.Text, imageFileName);
-                ClassificationImageHole classificationImageHole = new ClassificationImageHole(imageFileName,
+                string fullPathImageHole = Path.Combine(txtInputPath.Text, imageFilePath);
+                ClassificationImageHole classificationImageHole = new ClassificationImageHole(imageFilePath,
                                                                                               new Bitmap(fullPathImageHole),
                                                                                               "");
                 ListClassificationImageHole.Add(classificationImageHole);
@@ -188,8 +189,10 @@ namespace AKC.TestAI
         private List<string> GetListImage(string folderPath)
         {
             string[] imageExtensions = { ".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tiff" };
-            List<string> imageFiles = Directory.GetFiles(folderPath, "*.*")
-                                .Where(file => imageExtensions.Contains(Path.GetExtension(file).ToLower())).Select(Path.GetFileName).ToList();
+
+            List<string> imageFiles = Directory.GetFiles(folderPath, "*.*", SearchOption.AllDirectories)
+                                  .Where(file => imageExtensions.Contains(Path.GetExtension(file).ToLower()))
+                                  .ToList();
             return imageFiles;
         }
         private void SaveClassifyImageToOutputFolder(List<ClassificationImageHole> ListClassificationImageHole)
@@ -208,8 +211,8 @@ namespace AKC.TestAI
                 string TypeFolder = Path.Combine(txtOutputPath.Text, ClassificationImageHole.TypeName);
 
                 // Save Image Hole to Type Folder
-                string classifyImageHolePath = Path.Combine(TypeFolder, ClassificationImageHole.FileName);
-                ImageFormat imageFormat = GetImageFormatFromFileName(ClassificationImageHole.FileName);
+                string classifyImageHolePath = Path.Combine(TypeFolder, Path.GetFileName(ClassificationImageHole.FilePath));
+                ImageFormat imageFormat = GetImageFormatFromFileName(ClassificationImageHole.FilePath);
                 ClassificationImageHole.BmpHole.Save(classifyImageHolePath, imageFormat);
             }
         }
